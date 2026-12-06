@@ -2,7 +2,7 @@ apiVersion: v1
 kind: Secret
 metadata:
   annotations:
-    blacksd.tech/repo: github.com/platform
+    blacksd.dev/repo: github.com/platform
   name: tailscale-oauth
   namespace: flux-system
 stringData:

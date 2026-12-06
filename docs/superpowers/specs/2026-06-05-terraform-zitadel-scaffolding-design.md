@@ -28,7 +28,7 @@ re-litigating provider, backend, or secrets handling.
   conceptually for cluster bootstrap (Cilium).
 - Zitadel is deployed on the freeloader cluster via the sibling apps repo
   at `~/Repositories/apps/apps/zitadel/overlays/freeloader/`. It is reachable
-  at `https://auth.cloud.blacksd.tech`.
+  at `https://auth.cloud.blacksd.dev`.
 - CNPG-backed Postgres for Zitadel uses Barman S3 backups to an Oracle Cloud
   Object Storage bucket named `pgzitadel`, endpoint
   `https://froaw0vigiem.compat.objectstorage.eu-frankfurt-1.oraclecloud.com`.
@@ -176,7 +176,7 @@ provider "zitadel" {
 variable "zitadel_domain" {
   description = "Hostname of the self-hosted Zitadel instance."
   type        = string
-  default     = "auth.cloud.blacksd.tech"
+  default     = "auth.cloud.blacksd.dev"
 }
 
 variable "zitadel_token" {
@@ -197,7 +197,7 @@ variable "zitadel_org_id" {
 # Copy to terraform.tfvars and fill in real values. terraform.tfvars is gitignored.
 # zitadel_token is preferably set via TF_VAR_zitadel_token from sops, not stored here.
 
-zitadel_domain = "auth.cloud.blacksd.tech"
+zitadel_domain = "auth.cloud.blacksd.dev"
 zitadel_org_id = "REPLACE_ME"
 ```
 
@@ -270,7 +270,7 @@ will keep it current.
 `terraform/zitadel/README.md` covers:
 
 1. **What this manages** — OIDC clients and related Zitadel resources on
-   the freeloader-hosted Zitadel at `auth.cloud.blacksd.tech`.
+   the freeloader-hosted Zitadel at `auth.cloud.blacksd.dev`.
 2. **One-time bootstrap**:
    - Create a Zitadel service user (machine account, `IAM_OWNER` role at
      the org level) via the Console.

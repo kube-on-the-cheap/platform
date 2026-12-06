@@ -6,7 +6,7 @@ Cluster-specific configuration for the Envoy Gateway data plane: `GatewayClass`,
 
 ### freeloader (OCI / OKE)
 
-The `external` Gateway terminates HTTP/80 and HTTPS/443 with a wildcard cert for `*.cloud.blacksd.tech` (provisioned by cert-manager via DNS-01 on DigitalOcean, synced into `envoy-gateway-system` by an `ExternalSecret`).
+The `external` Gateway terminates HTTP/80 and HTTPS/443 with a wildcard cert for `*.cloud.blacksd.dev` (provisioned by cert-manager via DNS-01 on DigitalOcean, synced into `envoy-gateway-system` by an `ExternalSecret`).
 
 The data-plane proxies sit behind an OCI Network Load Balancer (`oci.oraclecloud.com/load-balancer-type: nlb`), configured to:
 
@@ -51,7 +51,7 @@ Attempted to enable HTTP/3 to reduce login-page latency on Zitadel (~20 small Ne
 
 Browsers handle the failure gracefully (`Alt-Svc` advertisement is a hint, not a contract — clients fall back to HTTP/2 transparently), so a half-broken config produces no visible breakage, just no actual HTTP/3 traffic. The Alt-Svc header is therefore misleading and the small per-connection cost of probing QUIC is wasted.
 
-The replica bump (1 → 2) stayed in. The latency win we were chasing is better pursued via a CDN in front of `cloud.blacksd.tech` for static asset fan-out, which would also bypass all three OCI constraints.
+The replica bump (1 → 2) stayed in. The latency win we were chasing is better pursued via a CDN in front of `cloud.blacksd.dev` for static asset fan-out, which would also bypass all three OCI constraints.
 
 References:
 
