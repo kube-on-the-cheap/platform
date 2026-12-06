@@ -34,9 +34,9 @@ spec:
       tls:
         - secretName: wildcard-cert
           hosts:
-            - podinfo.cloud.blacksd.tech
+            - podinfo.cloud.blacksd.dev
       hosts:
-        - host: podinfo.cloud.blacksd.tech
+        - host: podinfo.cloud.blacksd.dev
           paths:
             - path: /
               pathType: ImplementationSpecific

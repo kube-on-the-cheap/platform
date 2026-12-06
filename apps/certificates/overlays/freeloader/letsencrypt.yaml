@@ -12,7 +12,7 @@ spec:
     solvers:
       - selector:
           dnsZones:
-            - "cloud.blacksd.tech"
+            - "cloud.blacksd.dev"
         dns01:
           digitalocean:
             tokenSecretRef:

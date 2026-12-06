@@ -1,5 +1,5 @@
 global:
-  domain: argocd.cloud.blacksd.tech
+  domain: argocd.cloud.blacksd.dev
 
 configs:
   cm:
@@ -14,5 +14,5 @@ server:
     ingressClassName: contour
     extraTls:
       - hosts:
-          - argocd.cloud.blacksd.tech
+          - argocd.cloud.blacksd.dev
         secretName: wildcard-cert

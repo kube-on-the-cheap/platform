@@ -16,7 +16,7 @@ sources:
   - gateway-tlsroute
   - gateway-udproute
 domainFilters:
-  - cloud.blacksd.tech
+  - cloud.blacksd.dev
 txtOwnerId: freeloader
 interval: 5m
 extraArgs:

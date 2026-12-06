@@ -10,7 +10,7 @@ spec:
     algorithm: ECDSA
     size: 256
   dnsNames:
-    - "*.cloud.blacksd.tech"
+    - "*.cloud.blacksd.dev"
   issuerRef:
     name: letsencrypt
     kind: ClusterIssuer
