@@ -4,6 +4,7 @@ resources:
   - cilium.yaml
   - openebs-localpv.yaml
   - csi-driver-nfs.yaml
+  - metrics-server.yaml
   - tailscale.yaml
   - tailscale-config.yaml
   - cert-manager.yaml

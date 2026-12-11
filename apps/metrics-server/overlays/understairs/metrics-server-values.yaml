@@ -1,0 +1,17 @@
+---
+# Talos kubelets on understairs serve a self-signed certificate: the machine
+# configs in onprem-infra (config/understairs/talos/) do not set
+# kubelet.extraConfig.serverTLSBootstrap, and no kubelet-serving CSR approver
+# runs on the cluster. metrics-server therefore cannot verify the kubelet
+# serving cert against the cluster CA and needs --kubelet-insecure-tls. The
+# connection is still TLS-encrypted and authenticated to the kubelet with the
+# metrics-server ServiceAccount token. Drop this flag if kubelet serving cert
+# rotation plus a CSR approver is introduced later.
+args:
+  - --kubelet-insecure-tls
+
+# Alloy on understairs does not scrape ServiceMonitors (see
+# apps/grafana/overlays/understairs/alloy-values.yaml), so none is created even
+# though prometheus-operator-crds is installed.
+serviceMonitor:
+  enabled: false
