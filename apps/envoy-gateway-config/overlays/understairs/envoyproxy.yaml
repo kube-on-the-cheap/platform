@@ -8,6 +8,11 @@ spec:
   provider:
     type: Kubernetes
     kubernetes:
+      # One Envoy per node. Cilium L2 announcements pick the node that answers
+      # ARP for the VIP without looking at externalTrafficPolicy, and the
+      # Service uses Local (keeps client IPs). With a single Deployment
+      # replica, a VIP announced by a node without Envoy drops all traffic.
+      envoyDaemonSet: {}
       envoyService:
         type: LoadBalancer
         annotations:
