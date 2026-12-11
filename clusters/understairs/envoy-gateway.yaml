@@ -9,7 +9,7 @@ spec:
   sourceRef:
     kind: GitRepository
     name: platform
-  path: ./apps/envoy-gateway/base
+  path: ./apps/envoy-gateway/overlays/understairs
   prune: true
   wait: true
   timeout: 10m0s
