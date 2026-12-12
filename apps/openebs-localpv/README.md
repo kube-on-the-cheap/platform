@@ -4,7 +4,7 @@ Local persistent storage for Kubernetes clusters using [OpenEBS](https://openebs
 
 ## Architecture
 
-The deployment uses the OpenEBS Helm chart (`openebs ~4.4`) managed by FluxCD, with only the **rawfile** engine enabled. LVM, ZFS, and Mayastor engines are disabled.
+The deployment uses the OpenEBS Helm chart (`openebs ~4.4`) managed by FluxCD, with the **rawfile** and **LVM** engines enabled on understairs. ZFS and Mayastor are disabled. Rawfile is being phased out in favour of LVM LocalPV.
 
 ### Components
 
@@ -17,10 +17,11 @@ The deployment uses the OpenEBS Helm chart (`openebs ~4.4`) managed by FluxCD, w
 | Name | Provisioner | Default | Volume Binding | Expansion |
 |------|-------------|---------|----------------|-----------|
 | `openebs-rawfile` | `rawfile.csi.openebs.io` | Yes | `WaitForFirstConsumer` | Yes |
+| `openebs-lvm` | `local.csi.openebs.io` | No | `WaitForFirstConsumer` | Yes |
 
-Parameters: `basePath=/var/mnt/openebs-rawfiles`, `fsType=xfs`.
+`openebs-rawfile` parameters: `basePath=/var/mnt/openebs-rawfiles` (ignored by rawfile v0.12), `fsType=xfs`.
 
-The `openebs-lvm` StorageClass created by the chart is deleted via a kustomize `$patch: delete` in the overlay.
+`openebs-lvm` creates thick LVM logical volumes (xfs) in the `vg-openebs` volume group on minipc1's NVMe. The partition is a Talos `RawVolumeConfig` (`r-openebs-lvm`, onprem-infra); the LVM physical volume and volume group were created once by hand, and Talos activates them at boot. The lvm-localpv node plugin runs on minipc1 only (`lvm-localpv.lvmNode.nodeSelector`), and the StorageClass restricts topology to minipc1.
 
 ## Directory Structure
 

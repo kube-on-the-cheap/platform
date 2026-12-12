@@ -1,4 +1,4 @@
-# Disable all engines except rawfile
+# Enabled engines: rawfile (being phased out) and LVM LocalPV.
 #
 # NOTE: The rawfile node plugin runs on workers only (see
 # helmrelease.patch.yaml), so every rawfile PV lands on a worker. The
@@ -7,7 +7,7 @@
 engines:
   local:
     lvm:
-      enabled: false
+      enabled: true
     zfs:
       enabled: false
     rawfile:
@@ -32,3 +32,10 @@ loki:
 rawfile-localpv:
   node:
     dataDirPath: /var/mnt/openebs-rawfiles
+
+# LVM LocalPV: node plugin on minipc1 only, where vg-openebs lives (raw NVMe
+# partition r-openebs-lvm). Talos uses the chart default kubelet dir.
+lvm-localpv:
+  lvmNode:
+    nodeSelector:
+      kubernetes.io/hostname: minipc1

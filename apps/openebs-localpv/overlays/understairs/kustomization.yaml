@@ -4,6 +4,7 @@ kind: Kustomization
 resources:
   - ../../base
   - storageclass.yaml
+  - storageclass-lvm.yaml
 configMapGenerator:
   - name: openebs-localpv-values
     namespace: flux-system
@@ -18,12 +19,3 @@ patches:
       version: v2
       kind: HelmRelease
       name: openebs-localpv
-  - target:
-      kind: StorageClass
-      name: openebs-lvm
-    patch: |
-      $patch: delete
-      apiVersion: storage.k8s.io/v1
-      kind: StorageClass
-      metadata:
-        name: openebs-lvm
