@@ -164,26 +164,12 @@ collectors:
   alloy-metrics:
     enabled: true
     presets: [clustered, statefulset]
-    controller:
-      tolerations:
-        - key: node-role.kubernetes.io/control-plane
-          operator: Exists
-          effect: NoSchedule
-      nodeSelector:
-        node-role.kubernetes.io/control-plane: ""
   alloy-daemonset:
     enabled: true
     presets: [daemonset, filesystem-log-reader]
   alloy-singleton:
     enabled: true
     presets: [singleton]
-    controller:
-      tolerations:
-        - key: node-role.kubernetes.io/control-plane
-          operator: Exists
-          effect: NoSchedule
-      nodeSelector:
-        node-role.kubernetes.io/control-plane: ""
     extraService:
       enabled: true
     alloy:

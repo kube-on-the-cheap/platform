@@ -4,12 +4,12 @@
 #
 # Node DaemonSet tolerations are left at the chart default (operator: Exists),
 # which means the node plugin runs on both the control-plane (pi1) and worker
-# (minipc1). Apps that consume NFS-backed PVs only schedule on workers, but
-# having the plugin present on every node is harmless and matches how the
-# openebs-rawfile DaemonSet is configured on this cluster.
+# (minipc1). Having the plugin present on every node is harmless and matches
+# how the openebs-rawfile node DaemonSet is configured on this cluster.
 #
-# Controller runs as a single replica with runOnControlPlane=false, so it
-# lands on minipc1.
+# Controller runs as a single replica with runOnControlPlane=false. The chart
+# also gives it master/control-plane tolerations by default; those are cleared
+# so it does not tolerate the pi1 control-plane taint and lands on workers.
 #
 # No StorageClass is created here: consumer apps (calibre-web, audiobookshelf)
 # reference static PVs that point at the Synology NFS exports directly via
@@ -18,6 +18,7 @@
 controller:
   replicas: 1
   runOnControlPlane: false
+  tolerations: []
 
 externalSnapshotter:
   # Snapshot CRDs are not used by the current NFS workloads. Leave the

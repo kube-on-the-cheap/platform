@@ -20,7 +20,7 @@ Envoy is deployed as 2 replicas with a soft pod anti-affinity on `kubernetes.io/
 
 See the `overlays/understairs/` files. Uses a Cilium-managed LoadBalancer rather than a cloud NLB; PROXY protocol and the OCI-specific annotations don't apply.
 
-Envoy runs as a DaemonSet (one proxy per node). Cilium L2 announcements choose the node that answers ARP for the VIP regardless of `externalTrafficPolicy`, and the Service keeps the default `Local` policy so Envoy sees real client IPs; a node holding the VIP without a local Envoy would drop the traffic (seen 2026-12-11, when the single replica moved to pi1 while minipc1 held the L2 lease).
+Envoy runs as a DaemonSet (one proxy per node, including the control-plane node: the DaemonSet tolerates `node-role.kubernetes.io/control-plane:NoSchedule`). Cilium L2 announcements choose the node that answers ARP for the VIP regardless of `externalTrafficPolicy`, and the Service keeps the default `Local` policy so Envoy sees real client IPs; a node holding the VIP without a local Envoy would drop the traffic (seen 2026-12-11, when the single replica moved to pi1 while minipc1 held the L2 lease).
 
 ## Files
 

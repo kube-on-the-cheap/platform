@@ -12,7 +12,14 @@ spec:
       # ARP for the VIP without looking at externalTrafficPolicy, and the
       # Service uses Local (keeps client IPs). With a single Deployment
       # replica, a VIP announced by a node without Envoy drops all traffic.
-      envoyDaemonSet: {}
+      # The toleration keeps an Envoy on the control-plane node (pi1) once it
+      # carries the node-role.kubernetes.io/control-plane:NoSchedule taint.
+      envoyDaemonSet:
+        pod:
+          tolerations:
+            - key: node-role.kubernetes.io/control-plane
+              operator: Exists
+              effect: NoSchedule
       envoyService:
         type: LoadBalancer
         annotations:

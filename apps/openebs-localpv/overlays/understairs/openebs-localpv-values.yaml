@@ -1,12 +1,13 @@
 ---
 # Disable all engines except rawfile
 #
-# NOTE: The rawfile DaemonSet runs on all nodes including control-plane.
-# This is acceptable because volumeBindingMode: WaitForFirstConsumer ensures
-# PVCs only provision on nodes where workloads schedule (i.e., workers).
-# If control-plane resource usage becomes a concern with more nodes, consider
-# adding nodeSelector support upstream or using StorageClass allowedTopologies
-# with explicit worker node labels.
+# NOTE: The rawfile node DaemonSet tolerates the control-plane taint so it
+# keeps running on pi1. volumeBindingMode: WaitForFirstConsumer provisions a
+# PV on whichever node the consuming pod first schedules to, and that PV is
+# then pinned to the node. Rawfile PVs already exist on pi1, so the node
+# plugin must stay there to serve them (mount, unmount, expand, delete) after
+# pi1 is tainted. The controller and localpv-provisioner do not tolerate the
+# taint and run on workers.
 engines:
   local:
     lvm:
@@ -25,16 +26,10 @@ alloy:
 loki:
   enabled: false
 
-# Rawfile-specific configuration for Talos
+# Rawfile-specific configuration. Talos uses the chart default kubelet path
+# (node.kubeletPath: /var/lib/kubelet), so it is not overridden.
 rawfile-localpv:
-  rawfileNode:
-    kubeletDir: /var/lib/kubelet
-  rawfileController:
-    tolerations:
-      - key: node-role.kubernetes.io/control-plane
-        operator: Exists
-        effect: NoSchedule
-  rawfilePlugin:
+  node:
     tolerations:
       - key: node-role.kubernetes.io/control-plane
         operator: Exists
