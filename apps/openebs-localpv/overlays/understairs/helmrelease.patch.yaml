@@ -1,0 +1,29 @@
+---
+# Run the rawfile node plugin on workers only. The chart (openebs 4.4.0) has no
+# nodeSelector/affinity value for the node DaemonSet, so it is set with a
+# post-render patch. Without a node plugin the control plane reports no rawfile
+# capacity, so WaitForFirstConsumer can never provision a volume there.
+# The control plane (pi1) also has no Talos user volume: /var/mnt is read-only
+# there, so the node.dataDirPath below could not be created on it.
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: openebs-localpv
+  namespace: flux-system
+spec:
+  postRenderers:
+    - kustomize:
+        patches:
+          - target:
+              kind: DaemonSet
+              name: openebs-localpv-rawfile-localpv-node
+            patch: |
+              - op: add
+                path: /spec/template/spec/affinity
+                value:
+                  nodeAffinity:
+                    requiredDuringSchedulingIgnoredDuringExecution:
+                      nodeSelectorTerms:
+                        - matchExpressions:
+                            - key: node-role.kubernetes.io/control-plane
+                              operator: DoesNotExist

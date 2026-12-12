@@ -1,13 +1,9 @@
----
 # Disable all engines except rawfile
 #
-# NOTE: The rawfile node DaemonSet tolerates the control-plane taint so it
-# keeps running on pi1. volumeBindingMode: WaitForFirstConsumer provisions a
-# PV on whichever node the consuming pod first schedules to, and that PV is
-# then pinned to the node. Rawfile PVs already exist on pi1, so the node
-# plugin must stay there to serve them (mount, unmount, expand, delete) after
-# pi1 is tainted. The controller and localpv-provisioner do not tolerate the
-# taint and run on workers.
+# NOTE: The rawfile node plugin runs on workers only (see
+# helmrelease.patch.yaml), so every rawfile PV lands on a worker. The
+# controller and localpv-provisioner do not tolerate the control-plane taint
+# and also run on workers.
 engines:
   local:
     lvm:
@@ -28,9 +24,11 @@ loki:
 
 # Rawfile-specific configuration. Talos uses the chart default kubelet path
 # (node.kubeletPath: /var/lib/kubelet), so it is not overridden.
+#
+# node.dataDirPath is where the PV image files live. The chart default
+# (/var/csi/rawfile) sits on the Talos EPHEMERAL partition; point it at the
+# u-openebs-rawfiles user volume on the worker's NVMe instead. The
+# StorageClass basePath parameter is not used by rawfile-localpv v0.12.
 rawfile-localpv:
   node:
-    tolerations:
-      - key: node-role.kubernetes.io/control-plane
-        operator: Exists
-        effect: NoSchedule
+    dataDirPath: /var/mnt/openebs-rawfiles

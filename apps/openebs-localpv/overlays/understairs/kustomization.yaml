@@ -12,6 +12,12 @@ configMapGenerator:
 configurations:
   - kustomizeconfig.yaml
 patches:
+  - path: helmrelease.patch.yaml
+    target:
+      group: helm.toolkit.fluxcd.io
+      version: v2
+      kind: HelmRelease
+      name: openebs-localpv
   - target:
       kind: StorageClass
       name: openebs-lvm
