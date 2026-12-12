@@ -53,5 +53,5 @@ This volume is mounted by Talos before kubelet starts, making it available for t
 
 ## Notes
 
-- The rawfile node DaemonSet tolerates `node-role.kubernetes.io/control-plane` taints, so it runs on all nodes. This is acceptable because `WaitForFirstConsumer` binding ensures PVCs only provision on nodes where workloads actually schedule.
+- The rawfile node DaemonSet tolerates the `node-role.kubernetes.io/control-plane:NoSchedule` taint (`rawfile-localpv.node.tolerations`), so it runs on all nodes. `WaitForFirstConsumer` binding provisions each PV on the node where its consumer first schedules and pins it there; PVs already exist on the control-plane node, so the node plugin must keep running there. The controller and localpv-provisioner do not tolerate the taint and run on workers.
 - Monitoring (Alloy, Loki) is disabled in the Helm values; the cluster uses a centralized Grafana Alloy deployment instead.
