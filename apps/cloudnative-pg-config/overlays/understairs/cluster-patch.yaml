@@ -6,5 +6,5 @@ metadata:
   namespace: postgres
 spec:
   storage:
-    storageClass: openebs-rawfile
+    storageClass: openebs-lvm
     size: 10Gi

@@ -4,7 +4,7 @@ Local persistent storage for Kubernetes clusters using [OpenEBS](https://openebs
 
 ## Architecture
 
-The deployment uses the OpenEBS Helm chart (`openebs ~4.4`) managed by FluxCD, with the **rawfile** and **LVM** engines enabled on understairs. ZFS and Mayastor are disabled. Rawfile is being phased out in favour of LVM LocalPV.
+The deployment uses the OpenEBS Helm chart (`openebs ~4.4`) managed by FluxCD, with the **rawfile** and **LVM** engines enabled on understairs. ZFS and Mayastor are disabled. Rawfile is being phased out in favour of LVM LocalPV: `openebs-lvm` is the default StorageClass and no workload uses rawfile any more.
 
 ### Components
 
@@ -16,8 +16,8 @@ The deployment uses the OpenEBS Helm chart (`openebs ~4.4`) managed by FluxCD, w
 
 | Name | Provisioner | Default | Volume Binding | Expansion |
 |------|-------------|---------|----------------|-----------|
-| `openebs-rawfile` | `rawfile.csi.openebs.io` | Yes | `WaitForFirstConsumer` | Yes |
-| `openebs-lvm` | `local.csi.openebs.io` | No | `WaitForFirstConsumer` | Yes |
+| `openebs-rawfile` | `rawfile.csi.openebs.io` | No | `WaitForFirstConsumer` | Yes |
+| `openebs-lvm` | `local.csi.openebs.io` | Yes | `WaitForFirstConsumer` | Yes |
 
 `openebs-rawfile` parameters: `basePath=/var/mnt/openebs-rawfiles` (ignored by rawfile v0.12), `fsType=xfs`.
 

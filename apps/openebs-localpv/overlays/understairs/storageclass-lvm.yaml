@@ -3,15 +3,20 @@
 # minipc1 NVMe (Talos RawVolumeConfig r-openebs-lvm, see onprem-infra). The
 # VG only exists on minipc1 and the lvm-localpv node plugin only runs there;
 # allowedTopologies makes the restriction explicit for the scheduler.
+# shared: "yes" lets several pods on the node mount one RWO volume (for
+# example netbox web and worker on netbox-media), as rawfile allowed.
 apiVersion: storage.k8s.io/v1
 kind: StorageClass
 metadata:
   name: openebs-lvm
+  annotations:
+    storageclass.kubernetes.io/is-default-class: "true"
 provisioner: local.csi.openebs.io
 parameters:
   storage: lvm
   volgroup: vg-openebs
   fsType: xfs
+  shared: "yes"
 reclaimPolicy: Delete
 volumeBindingMode: WaitForFirstConsumer
 allowVolumeExpansion: true
