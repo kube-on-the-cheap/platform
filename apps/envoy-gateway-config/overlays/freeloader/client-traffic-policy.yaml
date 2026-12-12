@@ -8,8 +8,10 @@ metadata:
   name: preserve-client-ip
   namespace: envoy-gateway-system
 spec:
-  targetRef:
-    group: gateway.networking.k8s.io
-    kind: Gateway
-    name: external
-  enableProxyProtocol: true
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: external
+  # Empty object enables PROXY protocol and rejects connections without the
+  # header (same as the removed-in-v1.11 enableProxyProtocol: true).
+  proxyProtocol: {}
