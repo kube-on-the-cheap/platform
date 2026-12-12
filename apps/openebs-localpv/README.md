@@ -9,7 +9,7 @@ The deployment uses the OpenEBS Helm chart (`openebs ~4.4`) managed by FluxCD, w
 ### Components
 
 - **rawfile-localpv-controller** -- StatefulSet (1 replica) managing volume lifecycle
-- **rawfile-localpv-node** -- DaemonSet running on all nodes (including control-plane via tolerations)
+- **rawfile-localpv-node** -- DaemonSet running on workers only (post-render node affinity in the understairs overlay)
 - **localpv-provisioner** -- Handles hostPath provisioning (not actively used)
 
 ### StorageClass
@@ -49,9 +49,10 @@ The rawfile CSI driver requires a dedicated volume mounted at `/var/mnt/openebs-
 
 - `minipc1-volumes.yaml` -- `UserVolumeConfig` that provisions an ext4 filesystem on an NVMe disk (1 GiB - 750 GiB) via Talos disk selector (`disk.transport == "nvme"`)
 
-This volume is mounted by Talos before kubelet starts, making it available for the rawfile CSI node plugin to create sparse files backing each PersistentVolume.
+This volume is mounted by Talos before kubelet starts; the rawfile node plugin's data directory (`node.dataDirPath`) points at it, and it holds the sparse image file backing each PersistentVolume.
 
 ## Notes
 
-- The rawfile node DaemonSet tolerates the `node-role.kubernetes.io/control-plane:NoSchedule` taint (`rawfile-localpv.node.tolerations`), so it runs on all nodes. `WaitForFirstConsumer` binding provisions each PV on the node where its consumer first schedules and pins it there; PVs already exist on the control-plane node, so the node plugin must keep running there. The controller and localpv-provisioner do not tolerate the taint and run on workers.
+- The rawfile node DaemonSet runs on workers only (`node-role.kubernetes.io/control-plane DoesNotExist`, added with a HelmRelease post-renderer because the chart has no placement values). The control plane reports no rawfile capacity, so `WaitForFirstConsumer` never provisions a PV there.
+- PV image files live in `rawfile-localpv.node.dataDirPath: /var/mnt/openebs-rawfiles`, the NVMe user volume. The chart default `/var/csi/rawfile` is on the Talos EPHEMERAL partition. The StorageClass `basePath` parameter is not used by rawfile-localpv v0.12.
 - Monitoring (Alloy, Loki) is disabled in the Helm values; the cluster uses a centralized Grafana Alloy deployment instead.
