@@ -1,0 +1,22 @@
+---
+# Dynamically provisioned, thick LVM logical volumes in vg-openebs on the
+# minipc1 NVMe (Talos RawVolumeConfig r-openebs-lvm, see onprem-infra). The
+# VG only exists on minipc1 and the lvm-localpv node plugin only runs there;
+# allowedTopologies makes the restriction explicit for the scheduler.
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: openebs-lvm
+provisioner: local.csi.openebs.io
+parameters:
+  storage: lvm
+  volgroup: vg-openebs
+  fsType: xfs
+reclaimPolicy: Delete
+volumeBindingMode: WaitForFirstConsumer
+allowVolumeExpansion: true
+allowedTopologies:
+  - matchLabelExpressions:
+      - key: kubernetes.io/hostname
+        values:
+          - minipc1
