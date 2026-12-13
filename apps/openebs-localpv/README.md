@@ -21,7 +21,7 @@ The deployment uses the OpenEBS Helm chart (`openebs ~4.4`) managed by FluxCD, w
 
 `openebs-rawfile` parameters: `basePath=/var/mnt/openebs-rawfiles` (ignored by rawfile v0.12), `fsType=xfs`.
 
-`openebs-lvm` creates thick LVM logical volumes (xfs) in the `vg-openebs` volume group on minipc1's NVMe. The partition is a Talos `RawVolumeConfig` (`r-openebs-lvm`, onprem-infra); the LVM physical volume and volume group were created once by hand, and Talos activates them at boot. The lvm-localpv node plugin runs on minipc1 only (`lvm-localpv.lvmNode.nodeSelector`), and the StorageClass restricts topology to minipc1.
+`openebs-lvm` creates thick LVM logical volumes (xfs) in the `vg-openebs` volume group on minipc1's NVMe. The partition is a Talos `RawVolumeConfig` (`r-openebs-lvm`, onprem-infra); the LVM physical volume and volume group were created once by hand, and Talos activates them at boot. The lvm-localpv node plugin runs on minipc1 only (`lvm-localpv.lvmNode.nodeSelector`), and the StorageClass restricts topology to minipc1. The lvm-localpv controller holds no data and runs on the control plane (pi1) with the other cluster-level controllers (`lvm-localpv.lvmController`).
 
 ## Directory Structure
 

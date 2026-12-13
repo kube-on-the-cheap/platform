@@ -1,0 +1,15 @@
+# Cluster-level controllers run on the control plane (pi1), leaving minipc1
+# for user-facing workloads. pi1 carries the control-plane NoSchedule taint.
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: cloudnative-pg
+  namespace: flux-system
+spec:
+  values:
+    nodeSelector:
+      node-role.kubernetes.io/control-plane: ""
+    tolerations:
+      - key: node-role.kubernetes.io/control-plane
+        operator: Exists
+        effect: NoSchedule
