@@ -34,3 +34,11 @@ extraArgs:
   - --rfc2136-zone=homelab.internal
   - --rfc2136-tsig-secret-alg=hmac-sha256
   - --rfc2136-tsig-axfr
+
+# Cluster-level controller: run it on the control plane (pi1).
+nodeSelector:
+  node-role.kubernetes.io/control-plane: ""
+tolerations:
+  - key: node-role.kubernetes.io/control-plane
+    operator: Exists
+    effect: NoSchedule

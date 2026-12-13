@@ -1,5 +1,10 @@
+# The operator and Hubble relay/UI run on the control plane (pi1) with the
+# other cluster-level controllers. The operator chart defaults already
+# tolerate the control-plane taint.
 operator:
   replicas: 1
+  nodeSelector:
+    node-role.kubernetes.io/control-plane: ""
 routingMode: tunnel
 tunnelProtocol: vxlan
 securityContext:
@@ -40,5 +45,17 @@ authentication:
 hubble:
   ui:
     enabled: true
+    nodeSelector:
+      node-role.kubernetes.io/control-plane: ""
+    tolerations:
+      - key: node-role.kubernetes.io/control-plane
+        operator: Exists
+        effect: NoSchedule
   relay:
     enabled: true
+    nodeSelector:
+      node-role.kubernetes.io/control-plane: ""
+    tolerations:
+      - key: node-role.kubernetes.io/control-plane
+        operator: Exists
+        effect: NoSchedule

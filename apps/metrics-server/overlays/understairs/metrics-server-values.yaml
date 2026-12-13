@@ -15,3 +15,11 @@ args:
 # though prometheus-operator-crds is installed.
 serviceMonitor:
   enabled: false
+
+# Cluster-level controller: run it on the control plane (pi1).
+nodeSelector:
+  node-role.kubernetes.io/control-plane: ""
+tolerations:
+  - key: node-role.kubernetes.io/control-plane
+    operator: Exists
+    effect: NoSchedule

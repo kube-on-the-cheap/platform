@@ -1,9 +1,10 @@
 # Enabled engines: rawfile (being phased out) and LVM LocalPV.
 #
 # NOTE: The rawfile node plugin runs on workers only (see
-# helmrelease.patch.yaml), so every rawfile PV lands on a worker. The
+# helmrelease.patch.yaml), so every rawfile PV lands on a worker. The rawfile
 # controller and localpv-provisioner do not tolerate the control-plane taint
-# and also run on workers.
+# and also run on workers; both go away with rawfile and hostpath. The LVM
+# controller holds no data and runs on the control plane (pi1).
 engines:
   local:
     lvm:
@@ -39,3 +40,10 @@ lvm-localpv:
   lvmNode:
     nodeSelector:
       kubernetes.io/hostname: minipc1
+  lvmController:
+    nodeSelector:
+      node-role.kubernetes.io/control-plane: ""
+    tolerations:
+      - key: node-role.kubernetes.io/control-plane
+        operator: Exists
+        effect: NoSchedule

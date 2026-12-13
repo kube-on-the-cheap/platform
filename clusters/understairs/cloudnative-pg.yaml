@@ -9,7 +9,7 @@ spec:
   sourceRef:
     kind: GitRepository
     name: platform
-  path: ./apps/cloudnative-pg/base
+  path: ./apps/cloudnative-pg/overlays/understairs
   prune: true
   wait: true
   timeout: 10m0s
