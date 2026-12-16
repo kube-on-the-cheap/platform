@@ -11,9 +11,13 @@ metadata:
 spec:
   gatewayClassName: envoy-gateway
   listeners:
+    # The hostname keeps routes that also carry a homelab.internal name from
+    # matching this listener: external-dns would otherwise publish the
+    # .internal name with this Gateway's address as well.
     - name: http
       protocol: HTTP
       port: 80
+      hostname: "*.homelab.blacksd.dev"
       allowedRoutes:
         namespaces:
           from: All
@@ -30,3 +34,23 @@ spec:
           - kind: Secret
             name: wildcard-cert
             namespace: envoy-gateway-system
+---
+# LAN-only plain HTTP for the homelab.internal zone. A separate Gateway gets
+# its own Envoy Service, so it takes its own address from homelab-pool.
+# Routes opt in by adding this Gateway as a parentRef and a
+# <host>.homelab.internal hostname.
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: internal
+  namespace: envoy-gateway-system
+spec:
+  gatewayClassName: envoy-gateway
+  listeners:
+    - name: http
+      protocol: HTTP
+      port: 80
+      hostname: "*.homelab.internal"
+      allowedRoutes:
+        namespaces:
+          from: All
