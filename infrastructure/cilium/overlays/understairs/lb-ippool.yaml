@@ -5,4 +5,8 @@ metadata:
   name: homelab-pool
 spec:
   blocks:
-    - cidr: 192.168.20.240/28
+    # 192.168.20.240/28 without its last address: .255 is the broadcast
+    # address of the LAN (192.168.20.0/24), so a service given it would be
+    # unreachable.
+    - start: 192.168.20.240
+      stop: 192.168.20.254
