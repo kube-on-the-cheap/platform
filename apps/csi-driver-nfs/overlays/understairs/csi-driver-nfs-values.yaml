@@ -4,8 +4,7 @@
 #
 # Node DaemonSet tolerations are left at the chart default (operator: Exists),
 # which means the node plugin runs on both the control-plane (pi1) and worker
-# (minipc1). Having the plugin present on every node is harmless and matches
-# how the openebs-rawfile node DaemonSet is configured on this cluster.
+# (minipc1). Having the plugin present on every node is harmless.
 #
 # Controller runs as a single replica on the control plane (pi1) with the
 # other cluster-level controllers, leaving minipc1 for user-facing workloads.
@@ -14,8 +13,7 @@
 #
 # No StorageClass is created here: consumer apps (calibre-web, audiobookshelf)
 # reference static PVs that point at the Synology NFS exports directly via
-# csi.driver: nfs.csi.k8s.io. The existing openebs-rawfile StorageClass remains
-# the cluster default.
+# csi.driver: nfs.csi.k8s.io. openebs-lvm remains the cluster default.
 controller:
   replicas: 1
   runOnControlPlane: true

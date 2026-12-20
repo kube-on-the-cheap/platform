@@ -1,27 +1,23 @@
 # OpenEBS LocalPV
 
-Local persistent storage for Kubernetes clusters using [OpenEBS](https://openebs.io/) with the rawfile CSI driver.
+Local persistent storage for Kubernetes clusters using [OpenEBS](https://openebs.io/) LVM LocalPV.
 
 ## Architecture
 
-The deployment uses the OpenEBS Helm chart (`openebs ~4.4`) managed by FluxCD, with the **rawfile** and **LVM** engines enabled on understairs. ZFS and Mayastor are disabled. Rawfile is being phased out in favour of LVM LocalPV: `openebs-lvm` is the default StorageClass and no workload uses rawfile any more.
+The deployment uses the OpenEBS Helm chart managed by FluxCD. The shared base pins `openebs ~4.4`; the understairs overlay pins `4.6.2` (lvm-localpv 1.10.1). On understairs only the **LVM** engine is enabled; rawfile (retired 2026-12-20), hostpath, ZFS and Mayastor are disabled.
 
-### Components
+### Components (understairs)
 
-- **rawfile-localpv-controller** -- StatefulSet (1 replica) managing volume lifecycle
-- **rawfile-localpv-node** -- DaemonSet running on workers only (post-render node affinity in the understairs overlay)
-- **localpv-provisioner** -- Handles hostPath provisioning (not actively used)
+- **lvm-localpv-controller** -- Deployment (1 replica) on the control plane (pi1), managing volume lifecycle
+- **lvm-localpv-node** -- DaemonSet on minipc1 only, where the volume group lives
 
 ### StorageClass
 
 | Name | Provisioner | Default | Volume Binding | Expansion |
 |------|-------------|---------|----------------|-----------|
-| `openebs-rawfile` | `rawfile.csi.openebs.io` | No | `WaitForFirstConsumer` | Yes |
 | `openebs-lvm` | `local.csi.openebs.io` | Yes | `WaitForFirstConsumer` | Yes |
 
-`openebs-rawfile` parameters: `basePath=/var/mnt/openebs-rawfiles` (ignored by rawfile v0.12), `fsType=xfs`.
-
-`openebs-lvm` creates thick LVM logical volumes (xfs) in the `vg-openebs` volume group on minipc1's NVMe. The partition is a Talos `RawVolumeConfig` (`r-openebs-lvm`, onprem-infra); the LVM physical volume and volume group were created once by hand, and Talos activates them at boot. The lvm-localpv node plugin runs on minipc1 only (`lvm-localpv.lvmNode.nodeSelector`), and the StorageClass restricts topology to minipc1. The lvm-localpv controller holds no data and runs on the control plane (pi1) with the other cluster-level controllers (`lvm-localpv.lvmController`).
+`openebs-lvm` creates thick LVM logical volumes (xfs) in the `vg-openebs` volume group on minipc1's NVMe. The partition is a Talos `RawVolumeConfig` (`r-openebs-lvm`, onprem-infra); the LVM physical volume and volume group were created once by hand, and Talos activates them at boot. The lvm-localpv node plugin runs on minipc1 only (`lvm-localpv.lvmNode.nodeSelector`), and the StorageClass restricts topology to minipc1. The lvm-localpv controller holds no data and runs on the control plane (pi1) with the other cluster-level controllers (`lvm-localpv.lvmController`). `shared: "yes"` lets several pods on the node mount one ReadWriteOnce volume.
 
 ## Directory Structure
 
@@ -36,24 +32,20 @@ apps/openebs-localpv/
     understairs/
       kustomization.yaml
       kustomizeconfig.yaml  # nameReference for ConfigMap -> HelmRelease valuesFrom
-      openebs-localpv-values.yaml  # Helm values (rawfile only, Talos tolerations)
-      storageclass.yaml     # openebs-rawfile StorageClass definition
+      helmrelease.patch.yaml       # pins chart 4.6.2 for understairs
+      openebs-localpv-values.yaml  # Helm values (LVM only, placement)
+      storageclass-lvm.yaml        # openebs-lvm StorageClass (default)
     freeloader/
       ...                   # Separate cluster overlay
 ```
 
 ## Talos Prerequisites
 
-The rawfile CSI driver requires a dedicated volume mounted at `/var/mnt/openebs-rawfiles` on each node. This is configured outside this repository in the Talos machine configuration:
+Configured outside this repository, in `onprem-infra/config/understairs/talos/`:
 
-**Repository:** `onprem-infra/config/understairs/talos/`
-
-- `minipc1-volumes.yaml` -- `UserVolumeConfig` that provisions an ext4 filesystem on an NVMe disk (1 GiB - 750 GiB) via Talos disk selector (`disk.transport == "nvme"`)
-
-This volume is mounted by Talos before kubelet starts; the rawfile node plugin's data directory (`node.dataDirPath`) points at it, and it holds the sparse image file backing each PersistentVolume.
+- `minipc1-volumes.yaml` -- `RawVolumeConfig` `openebs-lvm` (partition label `r-openebs-lvm`) on the NVMe, selected by disk serial. Talos only creates the partition; `pvcreate` and `vgcreate vg-openebs` were run once by hand from the lvm node plugin container.
 
 ## Notes
 
-- The rawfile node DaemonSet runs on workers only (`node-role.kubernetes.io/control-plane DoesNotExist`, added with a HelmRelease post-renderer because the chart has no placement values). The control plane reports no rawfile capacity, so `WaitForFirstConsumer` never provisions a PV there.
-- PV image files live in `rawfile-localpv.node.dataDirPath: /var/mnt/openebs-rawfiles`, the NVMe user volume. The chart default `/var/csi/rawfile` is on the Talos EPHEMERAL partition. The StorageClass `basePath` parameter is not used by rawfile-localpv v0.12.
+- Draining minipc1 blocks on the single-instance CNPG primary PDBs; see the Kubernetes notes in the KB for the `nodeMaintenanceWindow` workaround.
 - Monitoring (Alloy, Loki) is disabled in the Helm values; the cluster uses a centralized Grafana Alloy deployment instead.
