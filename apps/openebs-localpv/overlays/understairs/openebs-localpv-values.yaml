@@ -1,10 +1,6 @@
-# Enabled engines: rawfile (being phased out) and LVM LocalPV.
-#
-# NOTE: The rawfile node plugin runs on workers only (see
-# helmrelease.patch.yaml), so every rawfile PV lands on a worker. The rawfile
-# controller and localpv-provisioner do not tolerate the control-plane taint
-# and also run on workers; both go away with rawfile and hostpath. The LVM
-# controller holds no data and runs on the control plane (pi1).
+# Only LVM LocalPV is enabled on understairs. Rawfile was retired on
+# 2026-12-20 after every PV moved to openebs-lvm; the hostpath provisioner was
+# never used.
 engines:
   local:
     lvm:
@@ -12,7 +8,9 @@ engines:
     zfs:
       enabled: false
     rawfile:
-      enabled: true
+      enabled: false
+    hostpath:
+      enabled: false
   replicated:
     mayastor:
       enabled: false
@@ -23,19 +21,9 @@ alloy:
 loki:
   enabled: false
 
-# Rawfile-specific configuration. Talos uses the chart default kubelet path
-# (node.kubeletPath: /var/lib/kubelet), so it is not overridden.
-#
-# node.dataDirPath is where the PV image files live. The chart default
-# (/var/csi/rawfile) sits on the Talos EPHEMERAL partition; point it at the
-# u-openebs-rawfiles user volume on the worker's NVMe instead. The
-# StorageClass basePath parameter is not used by rawfile-localpv v0.12.
-rawfile-localpv:
-  node:
-    dataDirPath: /var/mnt/openebs-rawfiles
-
 # LVM LocalPV: node plugin on minipc1 only, where vg-openebs lives (raw NVMe
-# partition r-openebs-lvm). Talos uses the chart default kubelet dir.
+# partition r-openebs-lvm). Talos uses the chart default kubelet dir. The
+# controller holds no data and runs on the control plane (pi1).
 lvm-localpv:
   lvmNode:
     nodeSelector:
