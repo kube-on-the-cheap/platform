@@ -59,3 +59,8 @@ hubble:
       - key: node-role.kubernetes.io/control-plane
         operator: Exists
         effect: NoSchedule
+# The chart default (maxUnavailable: 2) restarts both agents at once on this
+# two-node cluster. Roll one node at a time so the other keeps a ready agent.
+updateStrategy:
+  rollingUpdate:
+    maxUnavailable: 1
