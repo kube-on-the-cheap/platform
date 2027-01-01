@@ -1,0 +1,24 @@
+---
+# Serves the Flux Operator web UI over HTTPS at https://flux-understairs.bat-corn.ts.net
+# with a tailnet certificate. The chart's flux-operator Service exposes the UI
+# on its http-web port (9080).
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: flux-webui-tailscale
+  namespace: flux-system
+spec:
+  ingressClassName: tailscale
+  tls:
+    - hosts:
+        - flux-understairs
+  rules:
+    - http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: flux-operator
+                port:
+                  name: http-web
